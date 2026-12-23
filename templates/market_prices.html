@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Market reference prices
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    {% if current_user.get('user_id') %}
+        <div class="dx-back">
+            <a class="dx-btn ghost sm" href="{{ url_for('dashboard') }}">
+                ← Back to dashboard
+            </a>
+        </div>
+    {% endif %}
+
+    <span class="eyebrow">PRICE TRANSPARENCY</span>
+
+    <h1>Agricultural market prices</h1>
+
+    <p class="muted">
+        These are administrator-entered reference records, not live market feeds.
+    </p>
+
+    <form class="filters">
+        <input name="crop" placeholder="Crop" value="{{ crop }}">
+        <input name="location" placeholder="Location" value="{{ location }}">
+        <button class="btn">Search</button>
+    </form>
+
+    {% if prices %}
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Crop</th>
+                    <th>Location</th>
+                    <th>Market</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Average</th>
+                    <th>Date</th>
+                    <th>Source</th>
+                </tr>
+
+                {% for p in prices %}
+                    <tr>
+                        <td>{{ p.crop }}</td>
+                        <td>{{ p.location }}</td>
+                        <td>{{ p.market_name }}</td>
+                        <td>₹{{ p.min_price }}/{{ p.unit }}</td>
+                        <td>₹{{ p.max_price }}/{{ p.unit }}</td>
+                        <td>₹{{ p.avg_price }}/{{ p.unit }}</td>
+                        <td>{{ p.price_date }}</td>
+                        <td>{{ p.source_type }}</td>
+                    </tr>
+                {% endfor %}
+
+            </table>
+        </div>
+
+    {% else %}
+        <div class="empty">
+            No market reference prices have been entered yet.
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

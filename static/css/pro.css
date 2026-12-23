@@ -1,0 +1,484 @@
+/* Professional overrides: loaded last */
+
+.btn,
+.dx-btn,
+.nav-cta {
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    font-weight: 700;
+    min-height: 38px;
+    transform: none !important;
+    transition: filter .15s;
+}
+
+.btn:hover,
+.dx-btn:hover,
+.nav-cta:hover {
+    filter: brightness(.92);
+}
+
+.dx-btn.sm {
+    min-height: 30px;
+}
+
+.dx-ripple {
+    display: none;
+}
+
+.dx-badge {
+    animation: none;
+}
+
+.btn-primary,
+.btn-blue,
+.nav-cta {
+    background: #fb641b !important;
+    border-color: #fb641b !important;
+    color: #fff !important;
+}
+
+.dx-card {
+    border-radius: 6px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08) !important;
+    transform: none !important;
+}
+
+html:not([data-theme=dark]) body {
+    background: #f1f3f6;
+}
+
+.dx-side {
+    border-radius: 6px;
+}
+
+.dx-link {
+    border-radius: 4px;
+}
+
+.dx-link i,
+.dx-hero-art {
+    display: none;
+}
+
+.dx-tbl th {
+    font-size: 12px;
+    text-align: left;
+}
+
+.dx-tbl td,
+.dx-tbl th {
+    padding: 12px;
+}
+
+.dx-tbl tbody tr:hover {
+    background: rgba(127, 127, 127, .08);
+}
+
+/* blue + green system */
+
+.btn-primary,
+.btn-blue,
+.nav-cta,
+.dx-btn:not(.ghost):not(.danger) {
+    background: #1259c3 !important;
+    border-color: #1259c3 !important;
+    color: #fff !important;
+}
+
+.dx-btn.gold {
+    background: #0f7a45 !important;
+    border-color: #0f7a45 !important;
+}
+
+.dx {
+    --dx-green: #0f7a45;
+    --dx-blue: #1259c3;
+    --dx-gold: #1259c3;
+}
+
+.dx-side {
+    background: #0b2f6b !important;
+    border: 0;
+    --dx-text: #fff;
+    --dx-red: #ffb4ab;
+}
+
+.dx-side * {
+    color: #fff;
+}
+
+.dx-link {
+    font-size: 14px;
+    padding: 13px 14px;
+}
+
+.dx-link:hover {
+    background: rgba(255, 255, 255, .12);
+}
+
+.dx-link.is-active {
+    background: #0f7a45 !important;
+}
+
+.dx-link.is-active:before {
+    display: none;
+}
+
+.dx-hero {
+    background: linear-gradient(110deg, #1259c3, #0f7a45) !important;
+    border-radius: 8px;
+}
+
+.dx-hero:after {
+    display: none;
+}
+
+.dx-hero .kick {
+    display: none;
+}
+
+.dx-kpis > * {
+    border-radius: 8px !important;
+    border: 0 !important;
+    color: #fff;
+    background: #1259c3 !important;
+    padding: 22px !important;
+}
+
+.dx-kpis > :nth-child(even) {
+    background: #0f7a45 !important;
+}
+
+.dx-kpis > * * {
+    color: #fff !important;
+}
+
+.dx-card {
+    border-top: 4px solid #1259c3 !important;
+}
+
+.dx-tbl th {
+    background: #e8f0fd;
+    color: #0b2f6b;
+}
+
+html[data-theme=dark] .dx-tbl th {
+    background: #0b2f6b;
+    color: #fff;
+}
+
+.hero h1,
+h1 em {
+    text-wrap: balance;
+}
+
+.avatar-stack,
+.hero-avatars {
+    display: none;
+}
+
+/* readable trust strip in both themes */
+
+.trust-strip {
+    background: #fff !important;
+}
+
+.trust-strip * {
+    color: #14221c !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    filter: none !important;
+}
+
+html[data-theme=dark] .trust-strip {
+    background: #14222a !important;
+    border-color: #273a41 !important;
+}
+
+html[data-theme=dark] .trust-strip * {
+    color: #f1f7f3 !important;
+}
+
+.proof-avatars {
+    display: none !important;
+}
+
+.app-ic {
+    width: 40px;
+    height: 40px;
+}
+
+.brand .brand-gold {
+    color: #138a3e !important;
+}
+
+.brand .brand-accent {
+    color: #f2b705 !important;
+}
+
+/* dark green theme to match home page */
+
+html[data-theme=dark] body,
+html[data-theme=dark] .site-header,
+html[data-theme=dark] .site-footer {
+    background: #04210f !important;
+}
+
+html[data-theme=dark] .dx {
+    --dx-card: #0a3319;
+    --dx-card2: #0f4221;
+    --dx-line: #1f6b34;
+    --dx-text: #fff;
+    --dx-muted: #b9d6c1;
+}
+
+.dx-side {
+    background: #03230f !important;
+}
+
+.dx-hero {
+    background: linear-gradient(90deg, #06280f 45%, transparent), url(../img/hero.jpg) right/cover !important;
+}
+
+.btn-primary,
+.btn-blue,
+.nav-cta,
+.dx-btn:not(.ghost):not(.danger) {
+    background: #2f9e2f !important;
+    border-color: #8fe37c !important;
+    border-radius: 22px !important;
+}
+
+.dx-kpis > * {
+    background: #0f4a23 !important;
+}
+
+.dx-kpis > :nth-child(even) {
+    background: #146b2b !important;
+}
+
+.dx-card {
+    border-top-color: #3fae4f !important;
+}
+
+/* sidebar menu: matches home page, selected item stays readable */
+
+.dx-side .dx-link i {
+    display: inline-block !important;
+}
+
+.dx-side .dx-link {
+    border: 1px solid transparent;
+    border-radius: 10px;
+}
+
+.dx-side .dx-link:hover,
+.dx-side .dx-link:focus-visible,
+.dx-side .dx-link.is-active {
+    background: #146b2b !important;
+    border-color: #3fae4f !important;
+    color: #fff !important;
+}
+
+.dx-side .dx-link.is-active i {
+    color: #ffd21f;
+}
+
+/* no white boxes in dark mode */
+
+html[data-theme=dark] .about-values article,
+html[data-theme=dark] .account-form input,
+html[data-theme=dark] .account-form select,
+html[data-theme=dark] .account-form-area,
+html[data-theme=dark] .account-page,
+html[data-theme=dark] .admin-badge,
+html[data-theme=dark] .admin-form input,
+html[data-theme=dark] .admin-form select,
+html[data-theme=dark] .buyer-action-card,
+html[data-theme=dark] .buyer-action-card input,
+html[data-theme=dark] .buyer-action-card select,
+html[data-theme=dark] .buyer-action-card textarea,
+html[data-theme=dark] .buyer-login-note,
+html[data-theme=dark] .card,
+.unused,
+html[data-theme=dark] .data-table th,
+html[data-theme=dark] .delivery-fields,
+html[data-theme=dark] .detail-placeholder,
+html[data-theme=dark] .empty,
+html[data-theme=dark] .empty-state,
+html[data-theme=dark] .flash > span,
+html[data-theme=dark] .floating-note,
+html[data-theme=dark] .floating-note > span,
+html[data-theme=dark] .form-number,
+html[data-theme=dark] .icon-blue,
+html[data-theme=dark] .icon-green,
+html[data-theme=dark] .icon-lime,
+html[data-theme=dark] .icon-orange,
+html[data-theme=dark] .icon-purple,
+html[data-theme=dark] .icon-white,
+html[data-theme=dark] .join-banner,
+html[data-theme=dark] .listing-form input,
+html[data-theme=dark] .listing-form select,
+html[data-theme=dark] .listing-form textarea,
+html[data-theme=dark] .metric-card,
+html[data-theme=dark] .nav-dashboard,
+html[data-theme=dark] .nav-logout,
+html[data-theme=dark] .offer-icon,
+html[data-theme=dark] .order-box,
+html[data-theme=dark] .order-icon,
+html[data-theme=dark] .panel,
+html[data-theme=dark] .process-card,
+html[data-theme=dark] .process-icon,
+html[data-theme=dark] .product-image-tag,
+html[data-theme=dark] .product-overview,
+html[data-theme=dark] .product-placeholder,
+html[data-theme=dark] .product-visual,
+html[data-theme=dark] .product-visual .detail-placeholder,
+html[data-theme=dark] .profile-dropdown,
+html[data-theme=dark] .profile-dropdown-links a:hover,
+html[data-theme=dark] .profile-trigger,
+html[data-theme=dark] .quick-icon,
+html[data-theme=dark] .review-card,
+html[data-theme=dark] .review-empty,
+html[data-theme=dark] .role-pill,
+html[data-theme=dark] .stat,
+html[data-theme=dark] .status-accepted,
+html[data-theme=dark] .status-cancelled,
+html[data-theme=dark] .status-danger,
+html[data-theme=dark] .status-delivered,
+html[data-theme=dark] .status-packed,
+html[data-theme=dark] .status-pending,
+html[data-theme=dark] .status-pill,
+html[data-theme=dark] .status-rejected,
+html[data-theme=dark] .status-shipped,
+html[data-theme=dark] .stock-pill,
+html[data-theme=dark] .success,
+html[data-theme=dark] .surface-card,
+html[data-theme=dark] .table-product-icon,
+html[data-theme=dark] .table-wrap,
+html[data-theme=dark] .tag,
+html[data-theme=dark] .tip-card,
+html[data-theme=dark] .trade-fields-grid input,
+html[data-theme=dark] .trade-fields-grid select,
+html[data-theme=dark] .trade-fields-grid textarea,
+html[data-theme=dark] .trade-price-chip,
+html[data-theme=dark] .trade-tab.is-active,
+html[data-theme=dark] .trade-tabs,
+html[data-theme=dark] .trade-workspace,
+html[data-theme=dark] .trust-icon,
+html[data-theme=dark] .trust-strip,
+html[data-theme=dark] .warning,
+html[data-theme=dark] input,
+html[data-theme=dark] select,
+html[data-theme=dark] textarea,
+html[data-theme=dark] th {
+    background: #0a3319 !important;
+    border-color: #1f6b34 !important;
+    color: #fff !important;
+}
+
+html[data-theme=dark] .about-values article :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .account-form input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .account-form select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .account-form-area :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .account-page :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .admin-badge :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .admin-form input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .admin-form select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .buyer-action-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .buyer-action-card input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .buyer-action-card select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .buyer-action-card textarea :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .buyer-login-note :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .card :not(.btn):not(.btn *):not(button),
+.unused :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .data-table th :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .delivery-fields :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .detail-placeholder :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .empty :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .empty-state :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .flash > span :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .floating-note :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .floating-note > span :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .form-number :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-blue :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-green :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-lime :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-orange :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-purple :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .icon-white :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .join-banner :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .listing-form input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .listing-form select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .listing-form textarea :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .metric-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .nav-dashboard :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .nav-logout :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .offer-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .order-box :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .order-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .panel :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .process-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .process-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .product-image-tag :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .product-overview :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .product-placeholder :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .product-visual :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .product-visual .detail-placeholder :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .profile-dropdown :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .profile-dropdown-links a:hover :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .profile-trigger :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .quick-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .review-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .review-empty :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .role-pill :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .stat :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-accepted :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-cancelled :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-danger :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-delivered :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-packed :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-pending :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-pill :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-rejected :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .status-shipped :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .stock-pill :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .success :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .surface-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .table-product-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .table-wrap :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .tag :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .tip-card :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-fields-grid input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-fields-grid select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-fields-grid textarea :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-price-chip :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-tab.is-active :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-tabs :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trade-workspace :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trust-icon :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .trust-strip :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] .warning :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] input :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] select :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] textarea :not(.btn):not(.btn *):not(button),
+html[data-theme=dark] th :not(.btn):not(.btn *):not(button) {
+    color: #eafff0 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme=dark] .page-shell input,
+html[data-theme=dark] .page-shell select,
+html[data-theme=dark] .page-shell textarea {
+    background: #04210f !important;
+    color: #fff !important;
+}
+
+html[data-theme=dark] .page-shell ::placeholder {
+    color: #9fc4aa !important;
+}
+
+html[data-theme=dark] .btn-white,
+html[data-theme=dark] .btn-white * {
+    color: #0b4a22 !important;
+}

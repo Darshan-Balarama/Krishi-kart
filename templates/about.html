@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    About KrishiKart | Farm to Market
+{% endblock %}
+
+{% block content %}
+
+    <section class="about-page">
+
+        <div class="about-hero">
+
+            <span class="section-kicker">
+                ABOUT KRISHIKART
+            </span>
+
+            <h1>
+                A fairer journey from <em>farm to market.</em>
+            </h1>
+
+            <p>
+                KrishiKart brings farmers and buyers together in one transparent digital marketplace—making it easier to discover produce, discuss fair prices and follow orders.
+            </p>
+
+            <a class="btn btn-primary" href="{{ url_for('marketplace') }}">
+                Explore marketplace ↗
+            </a>
+
+        </div>
+
+        <div class="about-values">
+
+            <article>
+                <span>01</span>
+
+                <h2>Direct connections</h2>
+
+                <p>
+                    Help buyers discover produce listed by farmers and connect without unnecessary steps.
+                </p>
+            </article>
+
+            <article>
+                <span>02</span>
+
+                <h2>Fair negotiation</h2>
+
+                <p>
+                    Give buyers and farmers a place to discuss offers and work towards an agreed price.
+                </p>
+            </article>
+
+            <article>
+                <span>03</span>
+
+                <h2>Clear order progress</h2>
+
+                <p>
+                    Keep order information and fulfilment updates together in the KrishiKart experience.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+{% endblock %}

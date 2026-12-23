@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Marketplace | KrishiKart
+{% endblock %}
+
+{% block content %}
+
+<section class="marketplace-page">
+
+    <div class="marketplace-intro">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                THE KRISHIKART MARKETPLACE
+            </div>
+
+            <h1>
+                Find good things<br>
+                <em>growing nearby.</em>
+            </h1>
+
+            <p>
+                Explore farm produce listed directly by growers. Compare details and connect with the source.
+            </p>
+        </div>
+
+        <div class="marketplace-art">
+            🧺
+            <span>🌽</span>
+            <span>🍅</span>
+        </div>
+    </div>
+
+    <form class="market-filter-panel" method="get">
+
+        <div class="filter-search">
+            <label for="q">Search produce</label>
+            <input
+                id="q"
+                name="q"
+                placeholder="Try tomato, rice, mango…"
+                value="{{ q }}"
+            >
+        </div>
+
+        <div>
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+
+                {% for c in ['Vegetables','Fruits','Grains','Pulses','Spices','Other'] %}
+                    <option value="{{ c }}" {% if category==c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label for="location">Location</label>
+            <input
+                id="location"
+                name="location"
+                placeholder="City or district"
+                value="{{ location }}"
+            >
+        </div>
+
+        <div>
+            <label for="quality">Quality</label>
+            <input
+                id="quality"
+                name="quality"
+                placeholder="e.g. Grade A"
+                value="{{ quality }}"
+            >
+        </div>
+
+        <div>
+            <label for="max_price">Max price (₹)</label>
+            <input
+                id="max_price"
+                type="number"
+                step="0.01"
+                name="max_price"
+                placeholder="Any price"
+                value="{{ max_price }}"
+            >
+        </div>
+
+        <button class="btn btn-primary filter-submit" type="submit">
+            Search <span>⌕</span>
+        </button>
+
+    </form>
+
+    <div class="market-results-heading">
+        <div>
+            <span class="section-kicker">FARM-DIRECT SELECTION</span>
+            <h2>Available produce</h2>
+        </div>
+
+        <span class="result-note">
+            {{ products|length }} product{{ '' if products|length==1 else 's' }} found
+        </span>
+    </div>
+
+    {% if products %}
+
+        <div class="product-grid">
+
+            {% for p in products %}
+
+                <article class="market-product-card">
+
+                    <a class="market-image-wrap" href="{{ url_for('product_detail',pid=p.id) }}">
+
+                        {% if p.image %}
+                            <img
+                                src="{{ url_for('static',filename='uploads/'+p.image) }}"
+                                alt="{{ p.name }}"
+                            >
+                        {% else %}
+                            <div class="market-image-placeholder">
+                                🌿
+                            </div>
+                        {% endif %}
+
+                        <span class="market-category">
+                            {{ p.category }}
+                        </span>
+
+                        {% if p.quantity<=0 %}
+                            <span class="sold-out-label">
+                                Out of stock
+                            </span>
+                        {% endif %}
+
+                    </a>
+
+                    <div class="market-product-info">
+
+                        <div class="market-product-title">
+                            <h3>{{ p.name }}</h3>
+
+                            <span class="market-price">
+                                ₹{{ '%.2f'|format(p.price) }}
+                                <small>/{{ p.unit }}</small>
+                            </span>
+                        </div>
+
+                        <p>⌖ {{ p.location }}</p>
+
+                        <div class="market-meta">
+                            <span>
+                                Available: <b>{{ p.quantity }} {{ p.unit }}</b>
+                            </span>
+
+                            <span>
+                                ★ {{ '%.1f'|format(p.rating) }}
+                            </span>
+                        </div>
+
+                        <div class="market-card-bottom">
+                            <span>By {{ p.farmer_name }}</span>
+
+                            <a href="{{ url_for('product_detail',pid=p.id) }}">
+                                View product ↗
+                            </a>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <span>⌕</span>
+
+            <h3>No matching produce found</h3>
+
+            <p>
+                Try changing your search or clearing one of the filters.
+            </p>
+
+            <a class="btn btn-outline" href="{{ url_for('marketplace') }}">
+                Clear filters
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<style>
+    body .page-shell .market-product-card,
+    body .page-shell .market-product-card .market-product-info,
+    body .page-shell .market-product-card .market-product-info * {
+        background: #0a3319 !important;
+        color: #eafff0 !important;
+        opacity: 1 !important;
+    }
+
+    body .page-shell .market-product-card {
+        border: 1px solid #2f9e4a !important;
+    }
+
+    body .page-shell .market-product-card .market-price,
+    body .page-shell .market-product-card .market-price * {
+        color: #ffd21f !important;
+    }
+
+    body .page-shell .market-product-card .market-category {
+        background: #146b2b !important;
+        color: #fff !important;
+    }
+</style>
+
+<style>
+    body .page-shell .market-product-card .market-card-bottom a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 24px;
+        font-size: 15px;
+        font-weight: 700;
+        border-radius: 24px;
+        background: #2f9e2f !important;
+        border: 1px solid #8fe37c;
+        color: #fff !important;
+    }
+
+    body .page-shell .market-product-card .market-card-bottom a:hover {
+        filter: brightness(1.15);
+    }
+
+    body .page-shell .market-card-bottom {
+        align-items: center;
+    }
+</style>
+
+{% endblock %}

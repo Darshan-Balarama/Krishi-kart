@@ -1,0 +1,674 @@
+{% extends 'dashboard_base.html' %}
+{% from '_dx.html' import kpi, head, pill, donut, empty, steps %}
+
+{% block title %}Administration | KrishiKart{% endblock %}
+
+{% block dx_nav %}
+<a class="dx-link is-active" href="#overview"><i>▦</i>Overview</a>
+<a class="dx-link" href="#analytics"><i>📊</i>Analytics</a>
+<a class="dx-link" href="#users"><i>👥</i>Users</a>
+<a class="dx-link" href="#prices"><i>₹</i>Reference prices</a>
+<a class="dx-link" href="#products"><i>🌾</i>Product moderation</a>
+<a class="dx-link" href="#orders"><i>📦</i>Platform orders</a>
+<a class="dx-link" href="#reviews"><i>⭐</i>Reviews</a>
+{% endblock %}
+
+{% block dx_body %}
+
+<section id="overview" data-spy>
+
+    <div class="dx-hero dx-reveal">
+        <div>
+            <span class="kick">PLATFORM CONTROL CENTRE</span>
+
+            <h1>Administration overview</h1>
+
+            <p>
+                Monitor marketplace activity, keep prices transparent and manage the KrishiKart community.
+            </p>
+
+            <div class="dx-hero-actions">
+                <a class="dx-btn gold" href="#users">👥 Manage users</a>
+                <a class="dx-btn ghost" href="#prices">＋ Add reference price</a>
+                <a class="dx-btn ghost" href="{{ url_for('marketplace') }}">
+                    Public marketplace ↗
+                </a>
+            </div>
+        </div>
+
+        <div class="dx-hero-art" aria-hidden="true">
+            <span>🌱</span>
+            <span>📊</span>
+            <span>🤝</span>
+        </div>
+    </div>
+
+    <div class="dx-kpis c4">
+
+        {{ kpi('REGISTERED USERS',stats.users,'Farmers, buyers & admins','♙','green','#users') }}
+
+        {{ kpi('FARMERS',role_counts['Farmers'],'Selling produce','🌾','gold','#users') }}
+
+        {{ kpi('BUYERS',role_counts['Buyers'],'Purchasing produce','🛒','blue','#users') }}
+
+        {{ kpi('PRODUCT LISTINGS',stats.products,'Across the marketplace','▦','violet','#products') }}
+
+        {{ kpi('TOTAL ORDERS',stats.orders,'Platform transactions','📦','blue','#orders',0,'',gmv['values']) }}
+
+        {{ kpi('PENDING ORDERS',status_counts['Pending'],'Awaiting farmers','◷','red','#orders') }}
+
+        {{ kpi('REVIEWS',stats.reviews,'Buyer feedback','★','gold','#reviews') }}
+
+        {{ kpi('PLATFORM VOLUME',volume,'Non-cancelled order value','₹','green','#analytics',2,'₹',gmv['values'],true) }}
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="analytics" data-spy>
+
+    {% call head('PLATFORM HEALTH','Marketplace analytics') %}
+    {% endcall %}
+
+    <div class="dx-grid dx-g2">
+
+        <div class="dx-card dx-reveal">
+
+            <h3>Order value · last 6 months</h3>
+
+            <p class="sub">
+                All farmers, excluding cancelled
+            </p>
+
+            <div class="dx-chart" data-line='{{ gmv|tojson }}' data-prefix="₹"></div>
+
+        </div>
+
+        <div class="dx-grid">
+
+            {{ donut('Orders by status','Platform-wide',status_counts) }}
+
+            {{ donut('Community','Users by role',role_counts) }}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="users" data-spy>
+
+    {% call head('COMMUNITY','Registered users') %}
+        <button class="dx-btn ghost sm" type="button" data-export="#ut">
+            ⬇ Export CSV
+        </button>
+    {% endcall %}
+
+    <div class="dx-card dx-reveal">
+
+        <div class="dx-tools">
+
+            <input
+                class="dx-search"
+                data-filter="#ut"
+                placeholder="Search name, email, location…"
+                aria-label="Search users"
+            >
+
+            <div class="dx-chips" data-chips="#ut">
+
+                <button class="dx-chip on" data-chip="all" type="button">
+                    All
+                </button>
+
+                <button class="dx-chip" data-chip="farmer" type="button">
+                    Farmers
+                </button>
+
+                <button class="dx-chip" data-chip="buyer" type="button">
+                    Buyers
+                </button>
+
+                <button class="dx-chip" data-chip="admin" type="button">
+                    Admins
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="dx-tbl-wrap">
+
+            <table class="dx-tbl" id="ut" data-name="krishikart-users">
+
+                <thead>
+                    <tr>
+                        <th data-sort>USER</th>
+                        <th data-sort>EMAIL</th>
+                        <th data-sort>ROLE</th>
+                        <th data-sort>LOCATION</th>
+                        <th data-noexport>PERMISSIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for u in users %}
+
+                    <tr data-status="{{ u.role }}">
+
+                        <td>
+                            <div class="dx-pc">
+                                <span class="ic">{{ u.name[:1]|upper }}</span>
+                                <b>{{ u.name }}</b>
+                            </div>
+                        </td>
+
+                        <td>{{ u.email }}</td>
+
+                        <td>{{ pill(u.role) }}</td>
+
+                        <td>{{ u.location or '—' }}</td>
+
+                        <td>
+
+                            {% if u.id != current_user.get('user_id') %}
+
+                            <form
+                                class="dx-acts"
+                                method="post"
+                                action="{{ url_for('admin_user_role',uid=u.id) }}"
+                                data-confirm-modal
+                                data-title="Change user role?"
+                                data-msg="This changes what {{ u.name }} can access on KrishiKart."
+                                data-btn="Save role"
+                            >
+
+                                {{ csrf_field()|safe }}
+
+                                <select
+                                    class="dx-sel"
+                                    name="role"
+                                    aria-label="Role"
+                                >
+
+                                    {% for r in ['farmer','buyer','admin'] %}
+
+                                    <option
+                                        value="{{ r }}"
+                                        {% if u.role==r %}selected{% endif %}
+                                    >
+                                        {{ r|title }}
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <button class="dx-btn sm" type="submit">
+                                    Save
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <span class="dx-pill st-admin">
+                                You
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="prices" data-spy>
+
+    {% call head('PRICE TRANSPARENCY','Market reference prices') %}
+    {% endcall %}
+
+    <div class="dx-grid dx-g2">
+
+        <div class="dx-card dx-reveal">
+
+            <h3>Add reference price</h3>
+
+            <p class="sub">
+                Admin-managed · not a live feed
+            </p>
+
+            <form
+                class="dx-form"
+                method="post"
+                action="{{ url_for('add_market_price') }}"
+            >
+
+                {{ csrf_field()|safe }}
+
+                <label>
+                    Crop
+                    <input name="crop" required placeholder="e.g. Tomato">
+                </label>
+
+                <label>
+                    Location
+                    <input name="location" required placeholder="Market / district">
+                </label>
+
+                <label>
+                    Market name
+                    <input name="market_name" required>
+                </label>
+
+                <label>
+                    Minimum
+                    <input type="number" step="0.01" name="min_price" required>
+                </label>
+
+                <label>
+                    Average
+                    <input type="number" step="0.01" name="avg_price" required>
+                </label>
+
+                <label>
+                    Maximum
+                    <input type="number" step="0.01" name="max_price" required>
+                </label>
+
+                <label>
+                    Unit
+                    <input name="unit" value="quintal">
+                </label>
+
+                <label>
+                    Price date
+                    <input type="date" name="price_date" required>
+                </label>
+
+                <label>
+                    Notes
+                    <input name="notes" placeholder="Source or remarks">
+                </label>
+
+                <div class="full dx-acts">
+
+                    <button class="dx-btn" type="submit">
+                        💾 Save reference price
+                    </button>
+
+                    <button class="dx-btn ghost" type="reset">
+                        Reset
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <div class="dx-card dx-reveal">
+
+            <h3>Latest records</h3>
+
+            <p class="sub">
+                {{ prices|length }} stored
+            </p>
+
+            {% for p in prices[:5] %}
+
+            <div class="dx-todo">
+
+                ₹
+
+                <span>
+                    <b>{{ p.crop }}</b> · {{ p.market_name }}
+
+                    <small style="display:block;color:var(--dx-muted)">
+                        {{ p.location }} · {{ p.price_date }}
+                    </small>
+                </span>
+
+                <b style="margin-left:auto">
+                    ₹{{ p.avg_price }}/{{ p.unit }}
+                </b>
+
+            </div>
+
+            {% else %}
+
+                {% call empty('📈','No prices yet','Add your first reference record.') %}
+                {% endcall %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="products" data-spy>
+
+    {% call head('CATALOGUE CONTROL','Product moderation') %}
+
+        <button class="dx-btn ghost sm" type="button" data-export="#pt">
+            ⬇ Export CSV
+        </button>
+
+    {% endcall %}
+
+    <div class="dx-card dx-reveal">
+
+        <div class="dx-tools">
+
+            <input
+                class="dx-search"
+                data-filter="#pt"
+                placeholder="Search products or farmers…"
+                aria-label="Search products"
+            >
+
+        </div>
+
+        <div class="dx-tbl-wrap">
+
+            <table class="dx-tbl" id="pt" data-name="krishikart-products">
+
+                <thead>
+                    <tr>
+                        <th data-sort>PRODUCT</th>
+                        <th data-sort>FARMER</th>
+                        <th data-sort>STOCK</th>
+                        <th data-sort>STATUS</th>
+                        <th data-noexport>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for p in admin_products %}
+
+                    <tr>
+
+                        <td>
+                            <b>{{ p.name }}</b>
+                            <small>{{ p.category }}</small>
+                        </td>
+
+                        <td>{{ p.farmer_name }}</td>
+
+                        <td>{{ p.quantity }} {{ p.unit }}</td>
+
+                        <td>
+                            {{ pill('Archived' if p.availability=='Archived' else 'Available') }}
+                        </td>
+
+                        <td>
+
+                            <div class="dx-acts">
+
+                                <a
+                                    class="dx-btn ghost sm"
+                                    href="{{ url_for('product_detail',pid=p.id) }}"
+                                >
+                                    👁 View
+                                </a>
+
+                                {% if p.availability!='Archived' %}
+
+                                <form
+                                    method="post"
+                                    action="{{ url_for('admin_archive_product',pid=p.id) }}"
+                                    data-confirm-modal
+                                    data-title="Archive this listing?"
+                                    data-msg="It will be hidden from buyers and its stock set to zero."
+                                    data-btn="Archive"
+                                >
+
+                                    {{ csrf_field()|safe }}
+
+                                    <button class="dx-btn danger sm" type="submit">
+                                        🗄 Archive
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+                            No products available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="orders" data-spy>
+
+    {% call head('TRANSACTIONS','Platform orders') %}
+
+        <button class="dx-btn ghost sm" type="button" data-export="#ot">
+            ⬇ Export CSV
+        </button>
+
+    {% endcall %}
+
+    <div class="dx-card dx-reveal">
+
+        <div class="dx-tools">
+
+            <input
+                class="dx-search"
+                data-filter="#ot"
+                placeholder="Search orders…"
+                aria-label="Search orders"
+            >
+
+            <div class="dx-chips" data-chips="#ot">
+
+                <button class="dx-chip on" data-chip="all" type="button">
+                    All
+                </button>
+
+                {% for s in STATUSES %}
+
+                <button class="dx-chip" data-chip="{{ s }}" type="button">
+                    {{ s }}
+                </button>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="dx-tbl-wrap">
+
+            <table class="dx-tbl" id="ot" data-name="krishikart-platform-orders">
+
+                <thead>
+                    <tr>
+                        <th data-sort>ORDER</th>
+                        <th data-sort>PRODUCT</th>
+                        <th data-sort>BUYER</th>
+                        <th data-sort>FARMER</th>
+                        <th data-sort>VALUE</th>
+                        <th>STATUS</th>
+                        <th data-noexport>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for o in admin_orders %}
+
+                    <tr data-status="{{ o.status }}">
+
+                        <td>
+                            <a class="ord" href="{{ url_for('track_order',oid=o.id) }}">
+                                #KK-{{ '%04d'|format(o.id) }}
+                            </a>
+                        </td>
+
+                        <td>{{ o.product_name }}</td>
+
+                        <td>{{ o.buyer_name }}</td>
+
+                        <td>{{ o.farmer_name }}</td>
+
+                        <td>
+                            <b>₹{{ '%.2f'|format(o.total) }}</b>
+                        </td>
+
+                        <td>
+                            {{ pill(o.status) }}
+                            {{ steps(o.status) }}
+                        </td>
+
+                        <td>
+                            <a
+                                class="dx-btn ghost sm"
+                                href="{{ url_for('track_order',oid=o.id) }}"
+                            >
+                                📍 Track
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            No orders recorded.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="dx-sec" id="reviews" data-spy>
+
+    {% call head('TRUST & SAFETY','Review moderation') %}
+    {% endcall %}
+
+    <div class="dx-card dx-reveal">
+
+        {% for r in reviews %}
+
+        <article class="dx-rev">
+
+            <div>
+
+                <b>{{ r.product_name }} · {{ r.buyer_name }}</b>
+
+                <p>
+                    <span class="dx-stars">
+                        {{ '★'*r.product_rating }}{{ '☆'*(5-r.product_rating) }}
+                    </span>
+                    product · farmer {{ r.farmer_rating }}/5
+                </p>
+
+                <p>
+                    {{ r.comment or 'No written comment.' }}
+                </p>
+
+            </div>
+
+            <div class="dx-acts">
+
+                <a
+                    class="dx-btn ghost sm"
+                    href="{{ url_for('product_detail',pid=r.product_id) }}"
+                >
+                    👁 Product
+                </a>
+
+                {% if not r.moderated %}
+
+                <form
+                    method="post"
+                    action="{{ url_for('moderate_review',rid=r.id) }}"
+                    data-confirm-modal
+                    data-title="Hide this review?"
+                    data-msg="It will no longer be shown publicly."
+                    data-btn="Hide review"
+                >
+
+                    {{ csrf_field()|safe }}
+
+                    <button class="dx-btn danger sm" type="submit">
+                        🚫 Hide
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                {{ pill('Cancelled')|replace('Cancelled','Moderated') }}
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+            {% call empty('☆','No reviews to moderate','New customer reviews will appear here.') %}
+            {% endcall %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

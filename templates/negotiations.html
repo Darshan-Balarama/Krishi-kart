@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Price negotiations | KrishiKart
+{% endblock %}
+
+{% block content %}
+
+<section class="neg-page">
+
+    <div class="dx-back">
+        <a class="dx-btn ghost sm" href="{{ url_for('dashboard') }}">
+            ← Back to dashboard
+        </a>
+    </div>
+
+    <div class="neg-head">
+        <span class="section-kicker">PRICE NEGOTIATIONS</span>
+        <h1>Offers &amp; counter-offers</h1>
+        <p>
+            Review every offer, reply with one tap and turn agreed prices into orders.
+        </p>
+    </div>
+
+    {% for n in negotiations %}
+
+        <article class="neg-card">
+
+            <div class="neg-top">
+
+                <div>
+                    <h2>{{ n.product_name }}</h2>
+
+                    <div class="neg-meta">
+                        <span>
+                            ⚖ <b>{{ n.quantity }} {{ n.unit }}</b>
+                        </span>
+
+                        <span>
+                            ₹ Current offer
+                            <b>₹{{ '%.2f'|format(n.current_price) }}/{{ n.unit }}</b>
+                        </span>
+
+                        <span>
+                            🛒 Buyer: <b>{{ n.buyer_name }}</b>
+                        </span>
+
+                        <span>
+                            🌾 Farmer: <b>{{ n.farmer_name }}</b>
+                        </span>
+                    </div>
+                </div>
+
+                <span class="dx-pill st-{{ 'accepted' if n.status=='Accepted' else 'rejected' if n.status=='Rejected' else 'pending' }}">
+                    {{ n.status }}
+                </span>
+
+            </div>
+
+            <h3 class="neg-sub">Offer history</h3>
+
+            <ol class="neg-timeline">
+
+                {% for m in messages[n.id] %}
+
+                    <li>
+                        <span class="who">
+                            {{ m.sender_name }}
+                        </span>
+
+                        <span class="amt">
+                            ₹{{ '%.2f'|format(m.offer_price) }}
+                        </span>
+
+                        {% if m.message %}
+                            <span class="msg">
+                                “{{ m.message }}”
+                            </span>
+                        {% endif %}
+
+                        <small>
+                            {{ m.created_at }}
+                        </small>
+                    </li>
+
+                {% endfor %}
+
+            </ol>
+
+            {% if n.status in ['Pending','Counter-offered'] %}
+
+                {% if current_user.get('role')=='farmer' and n.status=='Pending' %}
+
+                    <div class="neg-actions">
+
+                        <form method="post" action="{{ url_for('respond_offer',nid=n.id) }}">
+                            {{ csrf_field()|safe }}
+                            <input type="hidden" name="action" value="accept">
+                            <button class="neg-btn" type="submit">
+                                ✓ Accept offer
+                            </button>
+                        </form>
+
+                        <form method="post" action="{{ url_for('respond_offer',nid=n.id) }}">
+                            {{ csrf_field()|safe }}
+                            <input type="hidden" name="action" value="reject">
+                            <button class="neg-btn reject" type="submit">
+                                ✕ Reject
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <form class="neg-counter" method="post" action="{{ url_for('respond_offer',nid=n.id) }}">
+                        {{ csrf_field()|safe }}
+
+                        <input type="hidden" name="action" value="counter">
+
+                        <label>
+                            Counter price (₹ per {{ n.unit }})
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                name="price"
+                                placeholder="Enter your counter price"
+                                required
+                            >
+                        </label>
+
+                        <button class="neg-btn" type="submit">
+                            ⇄ Send counter
+                        </button>
+                    </form>
+
+                {% elif current_user.get('role')=='buyer' and n.status=='Counter-offered' %}
+
+                    <div class="neg-actions">
+
+                        <form method="post" action="{{ url_for('respond_offer',nid=n.id) }}">
+                            {{ csrf_field()|safe }}
+                            <input type="hidden" name="action" value="accept">
+                            <button class="neg-btn" type="submit">
+                                ✓ Accept counter
+                            </button>
+                        </form>
+
+                        <form method="post" action="{{ url_for('respond_offer',nid=n.id) }}">
+                            {{ csrf_field()|safe }}
+                            <input type="hidden" name="action" value="reject">
+                            <button class="neg-btn reject" type="submit">
+                                ✕ Reject counter
+                            </button>
+                        </form>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="neg-wait">
+                        ⏳ Waiting for the other party to respond.
+                    </p>
+
+                {% endif %}
+
+            {% endif %}
+
+            {% if n.status=='Accepted' and current_user.get('role')=='buyer' %}
+
+                <form class="neg-checkout" method="post" action="{{ url_for('order_from_offer',nid=n.id) }}">
+                    {{ csrf_field()|safe }}
+
+                    <h3 class="neg-sub">
+                        🎉 Offer accepted — complete your order
+                    </h3>
+
+                    <div class="neg-fields">
+
+                        <label>
+                            Fulfilment
+
+                            <select name="delivery_method">
+                                <option>Pickup</option>
+                                <option>Delivery</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Delivery address (if delivery)
+
+                            <input
+                                name="delivery_address"
+                                placeholder="Full delivery address"
+                            >
+                        </label>
+
+                        <label>
+                            Contact phone (if delivery)
+
+                            <input
+                                name="contact_phone"
+                                type="tel"
+                                placeholder="Contact number"
+                            >
+                        </label>
+
+                    </div>
+
+                    <button class="neg-btn" type="submit">
+                        Proceed to order →
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="dx-empty">
+            <span>🤝</span>
+
+            <h3>No negotiations yet</h3>
+
+            <p>
+                Quote a different price on any product to start one.
+            </p>
+
+            <a class="neg-btn" href="{{ url_for('marketplace') }}">
+                Browse marketplace
+            </a>
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

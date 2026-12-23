@@ -1,0 +1,332 @@
+{% extends 'dashboard_base.html' %}
+{% from '_dx.html' import kpi, head, pill, donut, empty, steps %}
+
+{% block title %}
+    Buyer workspace | KrishiKart
+{% endblock %}
+
+{% block dx_nav %}
+    <a class="dx-link is-active" href="#overview">
+        <i>▦</i>Overview
+    </a>
+
+    <a class="dx-link" href="#attention">
+        <i>🔔</i>Action centre
+        {% if todo_count %}
+            <span class="dx-badge">{{ todo_count }}</span>
+        {% endif %}
+    </a>
+
+    <a class="dx-link" href="#analytics">
+        <i>📊</i>Spending
+    </a>
+
+    <a class="dx-link" href="#orders">
+        <i>📦</i>My orders
+    </a>
+
+    <a class="dx-link" href="{{ url_for('negotiations') }}">
+        <i>⇄</i>My offers
+    </a>
+
+    <a class="dx-link" href="{{ url_for('marketplace') }}">
+        <i>🔍</i>Find produce
+    </a>
+{% endblock %}
+
+{% block dx_body %}
+
+    <section id="overview" data-spy>
+        <div class="dx-hero dx-reveal">
+            <div>
+                <span class="kick">BUYER WORKSPACE</span>
+
+                <h1>Welcome back, {{ current_user.get('name') }} 👋</h1>
+
+                <p>
+                    Discover fresh produce, negotiate fair prices and follow every order from farm to doorstep.
+                </p>
+
+                <div class="dx-hero-actions">
+                    <a class="dx-btn gold" href="{{ url_for('marketplace') }}">
+                        🛒 Explore marketplace
+                    </a>
+
+                    <a class="dx-btn ghost" href="{{ url_for('negotiations') }}">
+                        ⇄ My offers
+                        {% if offers_open %}
+                            <span class="dx-badge">{{ offers_open }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a class="dx-btn ghost" href="#orders">
+                        Track orders
+                    </a>
+                </div>
+            </div>
+
+            <div class="dx-hero-art" aria-hidden="true">
+                <span>🥑</span>
+                <span>🥕</span>
+                <span>🍊</span>
+            </div>
+        </div>
+
+        <div class="dx-kpis">
+            {{ kpi('TOTAL ORDERS',orders|length,'All purchases placed','▤','green','#orders') }}
+
+            {{ kpi('IN PROGRESS',in_progress,'Being processed','◷','gold','#orders') }}
+
+            {{ kpi('DELIVERED',status_counts['Delivered'],'Successfully completed','✓','violet','#orders') }}
+
+            {{ kpi('ACTIVE OFFERS',offers_open,'Awaiting a reply','⇄','blue',url_for('negotiations')) }}
+
+            {{ kpi('TOTAL SPENT',spent,'Excluding cancelled orders','₹','green','#analytics',2,'₹',spend['values'],true) }}
+        </div>
+    </section>
+
+    <section class="dx-sec" id="attention" data-spy>
+        {% call head('ACTION CENTRE','What needs you now') %}
+            <a class="dx-btn ghost sm" href="{{ url_for('negotiations') }}">
+                All negotiations ↗
+            </a>
+        {% endcall %}
+
+        <div class="dx-card dx-reveal">
+
+            {% for n in counters %}
+                <div class="dx-todo">
+                    💬
+                    <span>
+                        <b>{{ n.product_name }}</b> — farmer {{ n.farmer_name }} countered at
+                        <b>₹{{ '%.2f'|format(n.current_price) }}</b>/{{ n.unit }}
+                    </span>
+
+                    <a class="dx-btn blue sm" href="{{ url_for('negotiations') }}">
+                        Review counter-offer
+                    </a>
+                </div>
+            {% endfor %}
+
+            {% for n in accepted %}
+                <div class="dx-todo">
+                    🎉
+                    <span>
+                        Offer accepted for <b>{{ n.product_name }}</b> at
+                        <b>₹{{ '%.2f'|format(n.current_price) }}</b>/{{ n.unit }}
+                    </span>
+
+                    <a class="dx-btn sm" href="{{ url_for('negotiations') }}">
+                        Proceed to order →
+                    </a>
+                </div>
+            {% endfor %}
+
+            {% for r in to_review %}
+                <div class="dx-todo">
+                    ⭐
+                    <span>
+                        Share feedback on <b>{{ r.product_name }}</b>
+                        (#KK-{{ '%04d'|format(r.id) }})
+                    </span>
+
+                    <a class="dx-btn gold sm" href="{{ url_for('track_order',oid=r.id) }}">
+                        Write review
+                    </a>
+                </div>
+            {% endfor %}
+
+            {% if not todo_count %}
+                {% call empty('✅','You’re all caught up','No counter-offers, checkouts or reviews are waiting.') %}
+                    <a class="dx-btn" href="{{ url_for('marketplace') }}">
+                        Find more produce
+                    </a>
+                {% endcall %}
+            {% endif %}
+
+        </div>
+    </section>
+
+    <section class="dx-sec" id="analytics" data-spy>
+        {% call head('YOUR ACTIVITY','Spending overview') %}
+        {% endcall %}
+
+        <div class="dx-grid dx-g2">
+
+            <div class="dx-card dx-reveal">
+                <h3>Spend · last 6 months</h3>
+
+                <p class="sub">
+                    Orders excluding cancelled
+                </p>
+
+                <div class="dx-chart" data-line='{{ spend|tojson }}' data-prefix="₹"></div>
+            </div>
+
+            {{ donut('Order status','Your purchases',status_counts) }}
+
+        </div>
+    </section>
+
+    <section class="dx-sec" id="orders" data-spy>
+        {% call head('PURCHASE HISTORY','Your orders') %}
+            <a class="dx-btn sm" href="{{ url_for('marketplace') }}">
+                ＋ New purchase
+            </a>
+
+            <button class="dx-btn ghost sm" type="button" data-export="#bt">
+                ⬇ Export CSV
+            </button>
+        {% endcall %}
+
+        <div class="dx-card dx-reveal">
+
+            {% if orders %}
+
+                <div class="dx-tools">
+                    <input
+                        class="dx-search"
+                        data-filter="#bt"
+                        placeholder="Search orders, farmers, products…"
+                        aria-label="Search orders"
+                    >
+
+                    <div class="dx-chips" data-chips="#bt">
+                        <button class="dx-chip on" data-chip="all" type="button">
+                            All
+                        </button>
+
+                        {% for s in STATUSES %}
+                            <button class="dx-chip" data-chip="{{ s }}" type="button">
+                                {{ s }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="dx-tbl-wrap">
+                    <table class="dx-tbl" id="bt" data-name="krishikart-my-orders">
+
+                        <thead>
+                            <tr>
+                                <th data-sort>ORDER</th>
+                                <th data-sort>PRODUCT</th>
+                                <th data-sort>FARMER</th>
+                                <th data-sort>QTY</th>
+                                <th data-sort>TOTAL</th>
+                                <th>STATUS</th>
+                                <th data-noexport>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for o in orders %}
+                                <tr data-status="{{ o.status }}">
+
+                                    <td>
+                                        <a class="ord" href="{{ url_for('track_order',oid=o.id) }}">
+                                            #KK-{{ '%04d'|format(o.id) }}
+                                        </a>
+
+                                        <small>{{ o.created_at }}</small>
+                                    </td>
+
+                                    <td>
+                                        <b>{{ o.product_name }}</b>
+                                        <small>{{ o.delivery_method }}</small>
+                                    </td>
+
+                                    <td>
+                                        {{ o.farmer_name }}
+                                    </td>
+
+                                    <td>
+                                        {{ o.quantity }} {{ o.unit }}
+                                    </td>
+
+                                    <td>
+                                        <b>₹{{ '%.2f'|format(o.total) }}</b>
+                                    </td>
+
+                                    <td>
+                                        {{ pill(o.status) }}
+                                        {{ steps(o.status) }}
+                                    </td>
+
+                                    <td>
+                                        <div class="dx-acts">
+
+                                            <a class="dx-btn ghost sm" href="{{ url_for('track_order',oid=o.id) }}">
+                                                📍 Track
+                                            </a>
+
+                                            <a class="dx-btn blue sm" href="{{ url_for('product_detail',pid=o.product_id) }}">
+                                                ↻ Buy again
+                                            </a>
+
+                                            {% if o.status=='Delivered' and o.id in reviewable %}
+                                                <a class="dx-btn gold sm" href="{{ url_for('track_order',oid=o.id) }}">
+                                                    ⭐ Review
+                                                </a>
+                                            {% endif %}
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                {% call empty('🧺','Your basket is waiting','Explore fresh produce from farmers and place your first order.') %}
+                    <a class="dx-btn" href="{{ url_for('marketplace') }}">
+                        Explore products
+                    </a>
+                {% endcall %}
+
+            {% endif %}
+
+        </div>
+    </section>
+
+    <section class="dx-sec">
+        {% call head('QUICK ACCESS','Shortcuts') %}
+        {% endcall %}
+
+        <div class="dx-quick">
+
+            <a class="dx-q dx-reveal" href="{{ url_for('marketplace') }}">
+                <span class="ic">🛒</span>
+
+                <span>
+                    <b>Marketplace</b>
+                    <small>Browse all produce</small>
+                </span>
+            </a>
+
+            <a class="dx-q dx-reveal" href="{{ url_for('negotiations') }}">
+                <span class="ic">⇄</span>
+
+                <span>
+                    <b>My negotiations</b>
+                    <small>Offers and counters</small>
+                </span>
+            </a>
+
+            <a class="dx-q dx-reveal" href="{{ url_for('about') }}">
+                <span class="ic">ⓘ</span>
+
+                <span>
+                    <b>About KrishiKart</b>
+                    <small>Our mission</small>
+                </span>
+            </a>
+
+        </div>
+    </section>
+
+{% endblock %}

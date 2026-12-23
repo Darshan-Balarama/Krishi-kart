@@ -1,0 +1,121 @@
+{% macro kpi(label,value,note,icon,tone='green',href='',decimals=0,prefix='',spark=none,hl=false) -%}
+
+    {% set tag = 'a' if href else 'div' %}
+
+    <{{ tag }}
+        {% if href %}
+            href="{{ href }}"
+        {% endif %}
+        class="dx-kpi tone-{{ tone }}{{ ' is-hl' if hl }} dx-reveal"
+    >
+
+        <div class="dx-kpi-top">
+            <span class="dx-kpi-ico">{{ icon }}</span>
+            <span class="dx-kpi-label">{{ label }}</span>
+
+            {% if href %}
+                <span class="go">↗</span>
+            {% endif %}
+        </div>
+
+        <strong
+            data-count="{{ value }}"
+            data-decimals="{{ decimals }}"
+            data-prefix="{{ prefix }}"
+        >
+            {{ prefix }}{{ ('{:,.' ~ decimals ~ 'f}').format(value) }}
+        </strong>
+
+        <small>{{ note }}</small>
+
+        {% if spark %}
+            <svg
+                class="dx-spark"
+                data-spark='{{ spark|tojson }}'
+                style="color:var(--tone)"
+            ></svg>
+        {% endif %}
+
+    </{{ tag }}>
+
+{%- endmacro %}
+
+
+{% macro head(kicker,title,note='') -%}
+
+    <div class="dx-sec-head">
+        <div>
+            <span class="k">{{ kicker }}</span>
+            <h2>{{ title }}</h2>
+        </div>
+
+        <div class="acts">
+            {{ caller() if caller else '' }}
+        </div>
+    </div>
+
+{%- endmacro %}
+
+
+{% macro pill(s) -%}
+
+    <span class="dx-pill st-{{ s|lower }}">
+        {{ s }}
+    </span>
+
+{%- endmacro %}
+
+
+{% macro donut(title,sub,data) -%}
+
+    <div class="dx-card dx-reveal">
+        <h3>{{ title }}</h3>
+
+        <p class="sub">
+            {{ sub }}
+        </p>
+
+        <div class="dx-donut-wrap">
+            <div
+                class="dx-donut"
+                data-donut='{{ data|tojson }}'
+            ></div>
+
+            <div class="dx-legend"></div>
+        </div>
+    </div>
+
+{%- endmacro %}
+
+
+{% macro empty(icon,title,text) -%}
+
+    <div class="dx-empty">
+        <span>{{ icon }}</span>
+
+        <h3>{{ title }}</h3>
+
+        <p>{{ text }}</p>
+
+        {{ caller() if caller else '' }}
+    </div>
+
+{%- endmacro %}
+
+
+{% macro steps(status) -%}
+
+    {% set order = ['Pending','Accepted','Packed','Shipped','Delivered'] %}
+
+    {% set idx = order.index(status) if status in order else -1 %}
+
+    <div
+        class="dx-steps{{ ' x' if status=='Cancelled' }}"
+        title="{{ status }}"
+    >
+        {% for s in order %}
+            <i class="{{ 'on' if (idx>=loop.index0 and idx>=0) or status=='Cancelled' }}"></i>
+        {% endfor %}
+    </div>
+
+{%- endmacro %}

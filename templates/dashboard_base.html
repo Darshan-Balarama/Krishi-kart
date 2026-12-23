@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <div class="dx" data-role="{{ current_user.get('role') }}">
+
+        <aside class="dx-side" id="dxSide" aria-label="Dashboard navigation">
+
+            <div class="dx-user">
+                <span class="av">
+                    {{ current_user.get('name','U')[:1]|upper }}
+                </span>
+
+                <div>
+                    <b>{{ current_user.get('name') }}</b>
+                    <small>{{ current_user.get('role') }} workspace</small>
+                </div>
+            </div>
+
+            <span class="dx-nav-title">
+                WORKSPACE
+            </span>
+
+            <nav class="dx-nav">
+                {% block dx_nav %}
+                {% endblock %}
+            </nav>
+
+            <span class="dx-nav-title">
+                EXPLORE
+            </span>
+
+            <nav class="dx-nav">
+
+                <a class="dx-link" href="{{ url_for('marketplace') }}">
+                    <i>🛒</i>Marketplace
+                </a>
+
+                <a class="dx-link" href="{{ url_for('about') }}">
+                    <i>ⓘ</i>About KrishiKart
+                </a>
+
+                <a class="dx-link" href="{{ url_for('index') }}">
+                    <i>🏠</i>Home page
+                </a>
+
+            </nav>
+
+            <div class="dx-side-foot">
+
+                <form method="post" action="{{ url_for('logout') }}">
+
+                    {{ csrf_field()|safe }}
+
+                    <button class="dx-link logout" type="submit">
+                        <i>↪</i>Log out
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+        <div class="dx-main">
+
+            <div class="dx-topbar">
+
+                <button class="dx-btn ghost dx-burger" id="dxBurger" type="button">
+                    ☰ Menu
+                </button>
+
+                <button class="dx-cmd" id="dxCmd" type="button">
+                    ⌕ Quick find… <kbd>Ctrl K</kbd>
+                </button>
+
+                <span class="dx-live">
+                    <i></i> Live · <b id="dxClock"></b>
+                </span>
+
+            </div>
+
+            {% block dx_body %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+
+    <div class="dx-overlay" id="dxConfirm" hidden>
+
+        <div class="dx-modal" role="alertdialog" aria-modal="true">
+
+            <div class="ic">⚠️</div>
+
+            <h3>Are you sure?</h3>
+
+            <p>This action cannot be undone.</p>
+
+            <div class="row">
+
+                <button class="dx-btn ghost no" type="button">
+                    Cancel
+                </button>
+
+                <button class="dx-btn danger go" type="button">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dx-overlay" id="dxPalette" hidden>
+
+        <div class="dx-pal">
+
+            <input
+                type="text"
+                placeholder="Jump to… (type to search pages & actions)"
+                aria-label="Quick find"
+            >
+
+            <ul></ul>
+
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
+
+{% endblock %}

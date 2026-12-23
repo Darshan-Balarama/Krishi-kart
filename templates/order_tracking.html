@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Order #{{ order.id }}
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="dx-back">
+        <a class="dx-btn ghost sm" href="{{ url_for('dashboard') }}">
+            ← Back to dashboard
+        </a>
+    </div>
+
+    <span class="eyebrow">ORDER TRACKING</span>
+
+    <h1>Order #{{ order.id }}</h1>
+
+    <div class="panel">
+
+        <h2>{{ order.product_name }}</h2>
+
+        <p>
+            Buyer: {{ order.buyer_name }} · Farmer: {{ order.farmer_name }}
+        </p>
+
+        <p>
+            Quantity: {{ order.quantity }} {{ order.unit }} · Total: ₹{{ '%.2f'|format(order.total) }}
+        </p>
+
+        <p>
+            Placed: {{ order.created_at }} · Fulfilment: {{ order.delivery_method }}
+        </p>
+
+        {% if order.delivery_method=='Delivery' %}
+            <p>
+                Delivery address: {{ order.delivery_address }} · Contact: {{ order.contact_phone }}
+            </p>
+        {% endif %}
+
+        <span class="tag">
+            {{ order.status }}
+        </span>
+
+        <h3 class="mt">Status history</h3>
+
+        <ol class="timeline">
+
+            {% for h in history %}
+
+                <li>
+                    <b>{{ h.status }}</b>
+
+                    <p>
+                        {{ h.created_at }} · {{ h.actor }}{% if h.note %} — {{ h.note }}{% endif %}
+                    </p>
+                </li>
+
+            {% endfor %}
+
+        </ol>
+
+        {% if order.status=='Delivered' and current_user.get('role')=='buyer' %}
+
+            <form method="post" action="{{ url_for('add_review',oid=order.id) }}" class="order-box">
+
+                {{ csrf_field()|safe }}
+
+                <h3>Review your purchase</h3>
+
+                <label>
+                    Product rating (1–5)
+
+                    <select name="product_rating">
+                        {% for n in range(5,0,-1) %}
+                            <option>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    Farmer rating (1–5)
+
+                    <select name="farmer_rating">
+                        {% for n in range(5,0,-1) %}
+                            <option>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    Review
+                    <textarea name="comment"></textarea>
+                </label>
+
+                <button class="btn">
+                    Submit review
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

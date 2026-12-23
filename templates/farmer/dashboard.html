@@ -1,0 +1,83 @@
+{% extends 'dashboard_base.html' %}{% from '_dx.html' import kpi, head, pill, donut, empty, steps %}
+{% block title %}Farmer workspace | KrishiKart{% endblock %}
+{% block dx_nav %}
+<a class="dx-link is-active" href="#overview"><i>▦</i>Overview</a>
+<a class="dx-link" href="#analytics"><i>📊</i>Analytics</a>
+<a class="dx-link" href="#listings"><i>🌾</i>My listings</a>
+<a class="dx-link" href="#orders"><i>📦</i>Orders {% if stats.pending %}<span class="dx-badge">{{ stats.pending }}</span>{% endif %}</a>
+<a class="dx-link" href="{{ url_for('negotiations') }}"><i>⇄</i>Negotiations {% if open_offers %}<span class="dx-badge">{{ open_offers }}</span>{% endif %}</a>
+<a class="dx-link" href="{{ url_for('add_product') }}"><i>＋</i>Add listing</a>
+{% endblock %}
+{% block dx_body %}
+<section id="overview" data-spy>
+  <div class="dx-hero dx-reveal"><div><span class="kick">FARMER WORKSPACE</span><h1>Good day, {{ current_user.get('name') }} 👋</h1><p>Your farm business at a glance — orders, stock and buyer offers in one place.</p>
+    <div class="dx-hero-actions"><a class="dx-btn gold" href="{{ url_for('add_product') }}">＋ Add new listing</a><a class="dx-btn ghost" href="{{ url_for('negotiations') }}">⇄ Offers {% if open_offers %}<span class="dx-badge">{{ open_offers }}</span>{% endif %}</a><a class="dx-btn ghost" href="{{ url_for('marketplace') }}">View marketplace ↗</a></div></div>
+    <div class="dx-hero-art" aria-hidden="true"><span>🌾</span><span>🍅</span><span>🥬</span></div></div>
+  {% if stats.pending or open_offers or low_stock %}<div class="dx-alerts">
+    {% if stats.pending %}<div class="dx-alert dx-reveal">🔔 <span><b>{{ stats.pending }} order{{ '' if stats.pending==1 else 's' }}</b> waiting for your response.</span><a class="dx-btn sm" href="#orders">Review orders</a></div>{% endif %}
+    {% if open_offers %}<div class="dx-alert dx-reveal">🤝 <span><b>{{ open_offers }} buyer offer{{ '' if open_offers==1 else 's' }}</b> need a reply.</span><a class="dx-btn sm blue" href="{{ url_for('negotiations') }}">Open negotiations</a></div>{% endif %}
+    {% if low_stock %}<div class="dx-alert red dx-reveal">📉 <span><b>{{ low_stock|length }} listing{{ '' if low_stock|length==1 else 's' }}</b> running low on stock.</span><a class="dx-btn sm danger" href="#listings">Update stock</a></div>{% endif %}
+  </div>{% endif %}
+  <div class="dx-kpis c3">
+    {{ kpi('PRODUCT LISTINGS',stats.products,'Active and archived','▦','green','#listings') }}
+    {{ kpi('AVAILABLE STOCK',stats.stock,'Total quantity in stock','◫','gold','#listings',2) }}
+    {{ kpi('TOTAL ORDERS',stats.orders,'Received from buyers','📦','blue','#orders',0,'',sales['values']) }}
+    {{ kpi('PENDING ORDERS',stats.pending,'Need your attention','◷','red','#orders') }}
+    {{ kpi('COMPLETED',stats.completed,'Successfully delivered','✓','violet','#orders') }}
+    {{ kpi('DELIVERED SALES',stats.earnings,'Revenue from delivered orders','₹','green','#orders',2,'₹',sales['values'],true) }}
+  </div>
+</section>
+
+<section class="dx-sec" id="analytics" data-spy>
+  {% call head('ANALYTICS','Performance trends') %}<a class="dx-btn ghost sm" href="#orders">Open orders ↓</a>{% endcall %}
+  <div class="dx-grid dx-g2">
+    <div class="dx-card dx-reveal"><h3>Order value · last 6 months</h3><p class="sub">Excludes cancelled orders</p><div class="dx-chart" data-line='{{ sales|tojson }}' data-prefix="₹"></div></div>
+    {{ donut('Order pipeline','Orders by status',status_counts) }}
+  </div>
+  <div class="dx-card dx-reveal" style="margin-top:16px"><h3>Fulfilment pipeline</h3><p class="sub">Where your orders are right now</p>
+    <div class="dx-pipe">{% for s in ['Pending','Accepted','Packed','Shipped','Delivered'] %}<div><small>{{ s|upper }}</small><b data-count="{{ status_counts[s] }}">{{ status_counts[s] }}</b><div class="dx-bar"><span data-w="{{ (status_counts[s]*100/(stats.orders or 1))|round|int }}"></span></div></div>{% endfor %}</div></div>
+</section>
+
+<section class="dx-sec" id="listings" data-spy>
+  {% call head('INVENTORY','Your crop listings') %}<a class="dx-btn sm" href="{{ url_for('add_product') }}">＋ Add product</a><button class="dx-btn ghost sm" type="button" data-export="#lt">⬇ Export CSV</button>{% endcall %}
+  <div class="dx-card dx-reveal">
+  {% if products %}{% set mx = (products|map(attribute='quantity')|list|max) or 1 %}
+    <div class="dx-tools"><input class="dx-search" data-filter="#lt" placeholder="Search listings…" aria-label="Search listings"></div>
+    <div class="dx-tbl-wrap"><table class="dx-tbl" id="lt" data-name="krishikart-listings"><thead><tr><th data-sort>PRODUCT</th><th data-sort>PRICE</th><th data-sort>STOCK</th><th data-sort>LOCATION</th><th data-noexport>ACTIONS</th></tr></thead><tbody>
+    {% for p in products %}<tr><td><div class="dx-pc"><span class="ic">🌿</span><span><b>{{ p.name }}</b><small>{{ p.category }}{% if p.variety %} · {{ p.variety }}{% endif %}</small></span></div></td>
+      <td><b>₹{{ '%.2f'|format(p.price) }}</b><small>per {{ p.unit }}</small></td>
+      <td class="dx-stock">{% if p.availability=='Archived' %}{{ pill('Archived') }}{% elif p.quantity<=0 %}{{ pill('Out') }}{% else %}<b>{{ p.quantity }} {{ p.unit }}</b>{% if p.quantity<=10 %} <span class="dx-pill st-pending">Low</span>{% endif %}<div class="dx-bar"><span data-w="{{ (p.quantity*100/mx)|round|int }}"></span></div>{% endif %}</td>
+      <td>{{ p.location }}</td>
+      <td><div class="dx-acts"><a class="dx-btn ghost sm" href="{{ url_for('product_detail',pid=p.id) }}">👁 View</a><a class="dx-btn blue sm" href="{{ url_for('edit_product',pid=p.id) }}">✎ Edit</a>
+        <form method="post" action="{{ url_for('delete_product',pid=p.id) }}" data-confirm-modal data-title="Delete this listing?" data-msg="Listings with order history are archived instead of deleted." data-btn="Delete listing">{{ csrf_field()|safe }}<button class="dx-btn danger sm" type="submit">🗑 Delete</button></form></div></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}{% call empty('🌱','Your first listing starts here','Add a crop to make it visible to buyers.') %}<a class="dx-btn" href="{{ url_for('add_product') }}">＋ Create a listing</a>{% endcall %}{% endif %}
+  </div>
+</section>
+
+<section class="dx-sec" id="orders" data-spy>
+  {% call head('ORDER MANAGEMENT','Buyer orders') %}<button class="dx-btn ghost sm" type="button" data-export="#ot">⬇ Export CSV</button>{% endcall %}
+  <div class="dx-card dx-reveal">
+  {% if orders %}
+    <div class="dx-tools"><input class="dx-search" data-filter="#ot" placeholder="Search orders, buyers, products…" aria-label="Search orders">
+      <div class="dx-chips" data-chips="#ot"><button class="dx-chip on" data-chip="all" type="button">All</button>{% for s in STATUSES %}<button class="dx-chip" data-chip="{{ s }}" type="button">{{ s }}</button>{% endfor %}</div></div>
+    <div class="dx-tbl-wrap"><table class="dx-tbl" id="ot" data-name="krishikart-orders"><thead><tr><th data-sort>ORDER</th><th data-sort>PRODUCT</th><th data-sort>BUYER</th><th data-sort>QTY</th><th data-sort>VALUE</th><th>STATUS</th><th data-noexport>ACTIONS</th></tr></thead><tbody>
+    {% for o in orders %}<tr data-status="{{ o.status }}"><td><a class="ord" href="{{ url_for('track_order',oid=o.id) }}">#KK-{{ '%04d'|format(o.id) }}</a><small>{{ o.created_at }}</small></td><td><b>{{ o.product_name }}</b><small>{{ o.delivery_method }}</small></td><td>{{ o.buyer_name }}</td><td>{{ o.quantity }} {{ o.unit }}</td><td><b>₹{{ '%.2f'|format(o.total) }}</b></td>
+      <td>{{ pill(o.status) }}{{ steps(o.status) }}</td>
+      <td><div class="dx-acts"><a class="dx-btn ghost sm" href="{{ url_for('track_order',oid=o.id) }}">📍 Track</a>
+        {% set nxt = {'Pending':'Accepted','Accepted':'Packed','Packed':'Shipped','Shipped':'Delivered'}.get(o.status) %}
+        {% if nxt %}<form method="post" action="{{ url_for('update_order',oid=o.id) }}">{{ csrf_field()|safe }}<input type="hidden" name="status" value="{{ nxt }}"><button class="dx-btn sm" type="submit">{{ '✓ Accept' if nxt=='Accepted' else '→ Mark ' ~ nxt }}</button></form>{% endif %}
+        {% if o.status in ['Pending','Accepted','Packed'] %}<form method="post" action="{{ url_for('update_order',oid=o.id) }}" data-confirm-modal data-title="Cancel this order?" data-msg="Stock will be restored and the buyer will see it as cancelled." data-btn="Cancel order">{{ csrf_field()|safe }}<input type="hidden" name="status" value="Cancelled"><button class="dx-btn danger sm" type="submit">✕ {{ 'Decline' if o.status=='Pending' else 'Cancel' }}</button></form>{% endif %}</div></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}{% call empty('📦','No orders yet','New buyer orders will appear here.') %}<a class="dx-btn ghost" href="{{ url_for('marketplace') }}">View marketplace</a>{% endcall %}{% endif %}
+  </div>
+</section>
+
+<section class="dx-sec">{% call head('QUICK ACCESS','Workspace tools') %}{% endcall %}
+  <div class="dx-quick">
+    <a class="dx-q dx-reveal" href="{{ url_for('add_product') }}"><span class="ic">＋</span><span><b>Add a product</b><small>List a fresh harvest</small></span></a>
+    <a class="dx-q dx-reveal" href="{{ url_for('negotiations') }}"><span class="ic">⇄</span><span><b>Price negotiations</b><small>Review buyer offers</small></span></a>
+    <a class="dx-q dx-reveal" href="{{ url_for('marketplace') }}"><span class="ic">🛒</span><span><b>Browse marketplace</b><small>See what buyers see</small></span></a>
+    <a class="dx-q dx-reveal" href="{{ url_for('about') }}"><span class="ic">ⓘ</span><span><b>About KrishiKart</b><small>Our mission</small></span></a>
+  </div></section>
+{% endblock %}

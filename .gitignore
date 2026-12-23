@@ -1,0 +1,45 @@
+# Python cache files
+_pycache_/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database files (local development)
+*.db
+*.sqlite
+*.sqlite3
+
+# User uploaded files
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Gunicorn and server files
+*.pid
+*.log
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/

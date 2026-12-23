@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>KrishiKart | Farm to Market</title>
+
+    <link rel="icon" href="{{ url_for('static',filename='img/favicon.png') }}?v=12">
+
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/home.css') }}?v=12">
+
+</head>
+
+<body>
+
+    {% set u=current_user.get('user_id') %}
+    {% set farmer=current_user.get('role')=='farmer' %}
+    {% set dash=url_for('dashboard') if u else url_for('login') %}
+
+    <aside>
+
+        <a class="logo" href="/">
+            <img src="{{ url_for('static',filename='img/app-icon.png') }}?v=12" alt="">
+
+            <span>
+                Krishi<b>Kart</b>
+                <small>Farm to Market</small>
+            </span>
+        </a>
+
+        <nav>
+
+            <a class="on" href="/">
+                🏠 Home
+            </a>
+
+            <a href="{{ dash }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('marketplace') }}">
+                🛒 Marketplace
+            </a>
+
+            {% if u %}
+
+                <a href="{{ url_for('negotiations') }}">
+                    🤝 Negotiations
+                </a>
+
+                <form method="post" action="{{ url_for('logout') }}">
+                    {{ csrf_field()|safe }}
+
+                    <button>
+                        ↪ Logout
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="scene">
+            <p>
+                “Grow Smarter,<br>Farm Better”
+            </p>
+        </div>
+
+    </aside>
+
+    <main>
+
+        <header>
+
+            <a href="{{ url_for('marketplace') }}">
+                Marketplace
+            </a>
+
+            <a href="{{ url_for('about') }}">
+                About
+            </a>
+
+            {% if u %}
+
+                <a
+                    class="me"
+                    href="{{ dash }}"
+                    title="{{ current_user.get('name') }}"
+                    aria-label="My profile: {{ current_user.get('name') }}"
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="28"
+                        height="28"
+                        fill="#fff"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="8" r="4.5"/>
+                        <path d="M3.5 21c0-4.700 3.800-7 8.500-7s8.500 2.300 8.500 7z"/>
+                    </svg>
+
+                </a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">
+                    Log in
+                </a>
+
+                <a class="go" href="{{ url_for('register') }}">
+                    Sign up
+                </a>
+
+            {% endif %}
+
+        </header>
+
+        {% for c,m in get_flashed_messages(with_categories=true) %}
+            <p class="box">
+                {{ m }}
+            </p>
+        {% endfor %}
+
+        <section class="hero">
+
+            <div>
+
+                <small>
+                    🌿 WELCOME TO KRISHIKART
+                </small>
+
+                <h1>
+                    Transforming Agricultural Trade Through
+                    <em>Direct Market</em> Connectivity
+                </h1>
+
+                <p>
+                    Discover quality farm produce, connect directly with growers and make every harvest count.
+                </p>
+
+                <a class="go" href="{{ url_for('marketplace') }}">
+                    Explore Marketplace →
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="stats">
+
+            {% for icon,label,v in [('🌱','Registered farmers',stats[0]),('🛒','Registered buyers',stats[1]),('📊','Total orders',stats[2])] %}
+
+                <div class="box">
+
+                    <i>{{ icon }}</i>
+
+                    <span>
+                        {{ label }}
+                        <strong>{{ v }}</strong>
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <div class="two">
+
+            <section class="box">
+
+                <h2>
+                    ⚡ Latest listings
+
+                    <a href="{{ url_for('marketplace') }}">
+                        View all →
+                    </a>
+                </h2>
+
+                {% for p in products[:4] %}
+
+                    <a class="row" href="{{ url_for('product_detail',pid=p['id']) }}">
+
+                        <i>🌿</i>
+
+                        <span>
+                            <b>{{ p['name'] }}</b>
+
+                            <small>
+                                {{ p['quantity'] }} {{ p['unit'] }} · {{ p['location'] }}
+                            </small>
+                        </span>
+
+                        <em>
+                            ₹{{ p['price'] }}/{{ p['unit'] }}
+                        </em>
+
+                    </a>
+
+                {% else %}
+
+                    <p>
+                        No listings yet. Farmers can add the first crop.
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+            <div>
+
+                <section class="box">
+
+                    <h2>
+                        🚀 Quick actions
+                    </h2>
+
+                    <div class="quick">
+
+                        <a href="{{ '/farmer/product/new' if farmer else (dash if u else url_for('register')) }}">
+                            🌿
+                            <span>Add Product</span>
+                        </a>
+
+                        <a href="{{ dash }}">
+                            🛍️
+                            <span>View Orders</span>
+                        </a>
+
+                        <a href="{{ dash if u else url_for('register') }}">
+                            👤
+                            <span>My Account</span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+                <section class="fresh">
+
+                    <h2>
+                        Fresh Products.<br>
+                        <em>Better Tomorrow.</em>
+                    </h2>
+
+                    <a class="go" href="{{ url_for('marketplace') }}">
+                        Explore Now →
+                    </a>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <section class="how">
+
+            <h2>
+                How KrishiKart works
+            </h2>
+
+            <div>
+
+                <article class="box">
+
+                    <i>👨‍🌾</i>
+
+                    <h3>
+                        1. Farmers list produce
+                    </h3>
+
+                    <p>
+                        Share crop details, quality, quantity and your asking price.
+                    </p>
+
+                </article>
+
+                <article class="box">
+
+                    <i>🛒</i>
+
+                    <h3>
+                        2. Buyers explore
+                    </h3>
+
+                    <p>
+                        Find produce by crop, location, price and quality.
+                    </p>
+
+                </article>
+
+                <article class="box">
+
+                    <i>🤝</i>
+
+                    <h3>
+                        3. Trade directly
+                    </h3>
+
+                    <p>
+                        Negotiate the price, place the order and track its progress.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <footer>
+
+            <strong>
+                Krishi<em>Kart</em>
+            </strong>
+
+            <p>
+                Developer: <b>Darshan AB</b><br>
+                Email:
+                <a href="mailto:abdarshan20@gmail.com">
+                    abdarshan20@gmail.com
+                </a>
+            </p>
+
+            <small>
+                © 2026 KrishiKart. All rights reserved.
+            </small>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

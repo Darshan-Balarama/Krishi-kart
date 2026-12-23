@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {{ product.name }} | KrishiKart
+{% endblock %}
+
+{% block content %}
+
+<section class="product-detail-page">
+
+    <div class="detail-breadcrumb">
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <span>›</span>
+        <span>{{ product.category }}</span>
+    </div>
+
+    <section class="product-overview">
+
+        <div class="product-visual">
+
+            {% if product.image %}
+                <img
+                    class="detail-img"
+                    src="{{ url_for('static', filename='uploads/' + product.image) }}"
+                    alt="{{ product.name }}"
+                >
+            {% else %}
+                <div class="detail-placeholder">
+                    <span>🌾</span>
+                    <small>Fresh from the farm</small>
+                </div>
+            {% endif %}
+
+            <span class="product-image-tag">
+                Farm fresh produce
+            </span>
+
+        </div>
+
+        <div class="product-summary">
+
+            <span class="tag">
+                {{ product.category }}
+            </span>
+
+            <h1>{{ product.name }}</h1>
+
+            <div class="detail-price">
+                ₹{{ '%.2f'|format(product.price) }}
+                <small>/ {{ product.unit }}</small>
+            </div>
+
+            <p class="detail-description">
+                {{ product.description or 'Fresh agricultural produce, carefully grown and listed directly by the farmer.' }}
+            </p>
+
+            <div class="product-facts">
+
+                <div>
+                    <span>Variety</span>
+                    <strong>{{ product.variety or 'Not specified' }}</strong>
+                </div>
+
+                <div>
+                    <span>Grade / quality</span>
+                    <strong>{{ product.quality or 'Not specified' }}</strong>
+                </div>
+
+                <div>
+                    <span>Harvest date</span>
+                    <strong>{{ product.harvest_date or 'Not specified' }}</strong>
+                </div>
+
+                <div>
+                    <span>Available quantity</span>
+                    <strong>{{ product.quantity }} {{ product.unit }}</strong>
+                </div>
+
+                <div>
+                    <span>Farm location</span>
+                    <strong>{{ product.location }}</strong>
+                </div>
+
+                <div>
+                    <span>Farmer</span>
+                    <strong>
+                        {{ product.farmer_name }} · ⭐ {{ '%.1f'|format(product.farmer_rating) }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% if current_user.get('role') == 'buyer' and product.quantity > 0 %}
+
+        <section class="buyer-actions-section trade-single">
+
+            <div class="trade-hero">
+                <span class="section-kicker">SECURE FARM-TO-BUYER TRADE</span>
+
+                <h2>Make your purchase</h2>
+
+                <p>
+                    Enter the quantity and your price. Pay the listed price to order instantly, or quote a lower price and the farmer will review your offer.
+                </p>
+            </div>
+
+            <form
+                method="post"
+                action="{{ url_for('trade', pid=product.id) }}"
+                class="trade-card"
+                id="tradeForm"
+                data-listed="{{ product.price }}"
+                data-unit="{{ product.unit }}"
+            >
+
+                {{ csrf_field()|safe }}
+
+                <div class="trade-card-top">
+
+                    <div>
+                        <span class="action-kicker">ORDER &amp; NEGOTIATE</span>
+                        <h3>{{ product.name }}</h3>
+                    </div>
+
+                    <div class="trade-price-chip">
+                        Listed price
+                        <strong>
+                            ₹{{ '%.2f'|format(product.price) }} / {{ product.unit }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="trade-fields-grid three">
+
+                    <label>
+                        Quantity
+                        <span>({{ product.unit }})</span>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            id="tQty"
+                            min="0.01"
+                            max="{{ product.quantity }}"
+                            step="0.01"
+                            placeholder="Enter quantity"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        Your price per {{ product.unit }}
+                        <span>(₹)</span>
+
+                        <input
+                            type="number"
+                            name="offer_price"
+                            id="tPrice"
+                            min="0.01"
+                            step="0.01"
+                            value="{{ '%.2f'|format(product.price) }}"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        Fulfilment method
+
+                        <select name="delivery_method" class="delivery-method">
+                            <option value="Pickup">Farm pickup</option>
+                            <option value="Delivery">Home delivery</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="trade-mode" id="tMode" data-mode="order">
+                    <span class="dot"></span>
+                    <span id="tModeText">
+                        Listed price — this will place an order.
+                    </span>
+                </div>
+
+                <div class="delivery-fields trade-fields-grid" hidden>
+
+                    <label class="trade-field-wide">
+                        Delivery address
+
+                        <textarea
+                            name="delivery_address"
+                            rows="2"
+                            placeholder="Enter your complete delivery address"
+                        ></textarea>
+                    </label>
+
+                    <label>
+                        Contact phone
+
+                        <input
+                            name="contact_phone"
+                            type="tel"
+                            placeholder="Enter contact number"
+                        >
+                    </label>
+
+                </div>
+
+                <label class="trade-field-wide" id="tMsgWrap" hidden>
+                    Message to farmer
+                    <span>(optional)</span>
+
+                    <textarea
+                        name="message"
+                        rows="2"
+                        placeholder="Why is this a fair price?"
+                    ></textarea>
+                </label>
+
+                <div class="trade-summary">
+
+                    <div>
+                        <small>Estimated total</small>
+                        <strong id="tTotal">₹0.00</strong>
+                    </div>
+
+                    <div>
+                        <small>Stock available</small>
+                        <strong>
+                            {{ product.quantity }} {{ product.unit }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="trade-form-footer">
+
+                    <p id="tHint">
+                        Keep the price as listed to buy now.
+                    </p>
+
+                    <button
+                        class="btn btn-primary trade-submit"
+                        id="tBtn"
+                        type="submit"
+                    >
+                        <span id="tBtnText">Place order</span>
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    {% elif not current_user.get('user_id') %}
+
+        <div class="buyer-login-note">
+            <p>
+                Sign in as a buyer to place an order or negotiate with the farmer.
+            </p>
+
+            <a class="btn btn-primary" href="{{ url_for('login') }}">
+                Log in to continue
+            </a>
+        </div>
+
+    {% elif product.quantity <= 0 %}
+
+        <div class="buyer-login-note">
+            <p>
+                This product is currently out of stock.
+            </p>
+        </div>
+
+    {% endif %}
+
+    <section class="product-reviews">
+
+        <div class="buyer-actions-heading">
+            <div>
+                <span class="section-kicker">COMMUNITY FEEDBACK</span>
+                <h2>Buyer reviews</h2>
+            </div>
+        </div>
+
+        <div class="review-list">
+
+            {% for r in reviews %}
+
+                <article class="review-card">
+
+                    <strong>{{ r.buyer_name }}</strong>
+
+                    <span>
+                        Product {{ r.product_rating }}/5 · Farmer {{ r.farmer_rating }}/5
+                    </span>
+
+                    <p>{{ r.comment }}</p>
+
+                </article>
+
+            {% else %}
+
+                <div class="review-empty">
+                    No reviews yet. Be the first to share your experience after a purchase.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}
