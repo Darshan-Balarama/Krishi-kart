@@ -94,3 +94,7 @@ KrishiKart/
     ├── admin/dashboard.html
     └── errors/404.html
 ```
+=======
+# Krishi-kart
+KrishiKart is an online agricultural marketplace connecting farmers directly with buyers, promoting digital farming, fair prices, and easy product selling.
+>>>>>>> b9996652e80bf3c826f511df849963d720d9b27b
