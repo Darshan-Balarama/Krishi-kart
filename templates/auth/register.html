@@ -1,49 +1,13 @@
-{% extends 'auth/_base.html' %}
-
-{% block title %}
-    Sign in | KrishiKart
-{% endblock %}
-
-{% block form %}
-
-    <h1>Sign in</h1>
-
-    <form method="post">
-        {{ csrf_field()|safe }}
-
-        <label for="identifier">Mobile number or email</label>
-        <input
-            id="identifier"
-            name="identifier"
-            value="{{ request.form.get('identifier','') }}"
-            placeholder="e.g. 9876543210 or name@gmail.com"
-            autocomplete="username"
-            required
-        >
-
-        <label for="password">Password</label>
-
-        <div class="pw">
-            <input
-                id="password"
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-            >
-            <button type="button" class="show">Show</button>
-        </div>
-
-        <button class="main" type="submit">Sign in</button>
-    </form>
-
-    <div class="or">
-        <span>New to KrishiKart?</span>
-    </div>
-
-    <a class="alt" href="{{ url_for('register') }}">
-        Create your KrishiKart account
-    </a>
-
+{% extends 'auth/_base.html' %}{% block title %}Create account | KrishiKart{% endblock %}{% block form %}
+<h1>Create account</h1>
+<form method="post">{{ csrf_field()|safe }}
+<fieldset><legend>Account type</legend>
+<label><input type="radio" name="role" value="farmer" {% if request.form.get('role')!='buyer' %}checked{% endif %}> 👨‍🌾 Farmer account</label>
+<label><input type="radio" name="role" value="buyer" {% if request.form.get('role')=='buyer' %}checked{% endif %}> 🛒 Buyer account</label></fieldset>
+<label for="name">Full name</label><input id="name" name="name" placeholder="e.g. Ramesh Kumar" value="{{ request.form.get('name','') }}" autocomplete="name" required>
+<label for="identifier">Mobile number or email</label><input id="identifier" name="identifier" value="{{ request.form.get('identifier','') }}" placeholder="e.g. 9876543210 or name@gmail.com" autocomplete="username" required>
+<label for="location">Village, city or district</label><input id="location" name="location" placeholder="e.g. Hassan, Karnataka" value="{{ request.form.get('location','') }}" required>
+<label for="password">Password (at least 8 characters)</label><div class="pw"><input id="password" type="password" name="password" placeholder="e.g. at least 8 letters and numbers" minlength="8" autocomplete="new-password" required><button type="button" class="show">Show</button></div>
+<button class="main" type="submit">Create account</button></form>
+<p class="foot">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
 {% endblock %}

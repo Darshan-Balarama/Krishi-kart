@@ -1,49 +1,9 @@
-{% extends 'auth/_base.html' %}
-
-{% block title %}
-    Sign in | KrishiKart
-{% endblock %}
-
-{% block form %}
-
-    <h1>Sign in</h1>
-
-    <form method="post">
-        {{ csrf_field()|safe }}
-
-        <label for="identifier">Mobile number or email</label>
-        <input
-            id="identifier"
-            name="identifier"
-            value="{{ request.form.get('identifier','') }}"
-            placeholder="e.g. 9876543210 or name@gmail.com"
-            autocomplete="username"
-            required
-        >
-
-        <label for="password">Password</label>
-
-        <div class="pw">
-            <input
-                id="password"
-                type="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                required
-            >
-            <button type="button" class="show">Show</button>
-        </div>
-
-        <button class="main" type="submit">Sign in</button>
-    </form>
-
-    <div class="or">
-        <span>New to KrishiKart?</span>
-    </div>
-
-    <a class="alt" href="{{ url_for('register') }}">
-        Create your KrishiKart account
-    </a>
-
+{% extends 'auth/_base.html' %}{% block title %}Sign in | KrishiKart{% endblock %}{% block form %}
+<h1>Sign in</h1>
+<form method="post">{{ csrf_field()|safe }}
+<label for="identifier">Mobile number or email</label><input id="identifier" name="identifier" value="{{ request.form.get('identifier','') }}" placeholder="e.g. 9876543210 or name@gmail.com" autocomplete="username" required>
+<label for="password">Password</label><div class="pw"><input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="show">Show</button></div>
+<button class="main" type="submit">Sign in</button></form>
+<div class="or"><span>New to KrishiKart?</span></div>
+<a class="alt" href="{{ url_for('register') }}">Create your KrishiKart account</a>
 {% endblock %}

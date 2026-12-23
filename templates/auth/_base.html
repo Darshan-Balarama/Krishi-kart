@@ -1,48 +1,12 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-
-    <title>{% block title %}KrishiKart{% endblock %}</title>
-
-    <link rel="icon" href="{{ url_for('static',filename='img/favicon.png') }}?v=6">
-    <link rel="stylesheet" href="{{ url_for('static',filename='css/auth.css') }}?v=5">
-</head>
-
-<body>
-
-    <header>
-        <a href="{{ url_for('index') }}">
-            <img src="{{ url_for('static',filename='img/app-icon.png') }}?v=6" alt="">Krishi<b>Kart</b>
-        </a>
-    </header>
-
-    <main>
-        {% for c,m in get_flashed_messages(with_categories=true) %}
-            <div class="msg {{ c }}" role="alert">{{ m }}</div>
-        {% endfor %}
-
-        <div class="card">
-            {% block form %}{% endblock %}
-        </div>
-    </main>
-
-    <footer>
-        <a href="{{ url_for('marketplace') }}">Marketplace</a>
-        <a href="{{ url_for('about') }}">About</a>
-        <p>© 2026 KrishiKart</p>
-    </footer>
-
-    <script>
-        document.querySelectorAll('.show').forEach(b => b.onclick = () => {
-            const i = b.previousElementSibling, s = i.type === 'password';
-            i.type = s ? 'text' : 'password';
-            b.textContent = s ? 'Hide' : 'Show'
-        })
-    </script>
-
-</body>
-
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}KrishiKart{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static',filename='img/favicon.png') }}?v=6">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/auth.css') }}?v=5"></head><body>
+<header><a href="{{ url_for('index') }}"><img src="{{ url_for('static',filename='img/app-icon.png') }}?v=6" alt="">Krishi<b>Kart</b></a></header>
+<main>
+{% for c,m in get_flashed_messages(with_categories=true) %}<div class="msg {{ c }}" role="alert">{{ m }}</div>{% endfor %}
+<div class="card">{% block form %}{% endblock %}</div>
+</main>
+<footer><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('about') }}">About</a><p>© 2026 KrishiKart</p></footer>
+<script>document.querySelectorAll('.show').forEach(b=>b.onclick=()=>{const i=b.previousElementSibling,s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'Hide':'Show'})</script>
+</body></html>
